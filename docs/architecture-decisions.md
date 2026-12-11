@@ -1,7 +1,7 @@
 # Architecture Decisions
 
 ## ADR-001: Spring Boot
-- Decision: Java 21 and Spring Boot 3.
+- Decision: Java 21 and Spring Boot 4.0.10.
 - Reason: mature modular monolith, JPA, Security, scheduling and Actuator support.
 - Alternatives: Micronaut/Quarkus; rejected for lower familiarity and ecosystem overhead.
 
