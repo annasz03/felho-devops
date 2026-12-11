@@ -87,7 +87,7 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
@@ -95,21 +95,27 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
-      - uses: anchore/syft@v1
+      - uses: anchore/sbom-action@v0.24.4
         with:
-          source: dir:backend
+          path: backend
           format: cyclonedx-json
-          output: backend.cdx.json
-      - uses: anchore/syft@v1
+          output-file: backend.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - uses: anchore/sbom-action@v0.24.4
         with:
-          source: dir:frontend
+          path: frontend
           format: cyclonedx-json
-          output: frontend.cdx.json
-      - uses: anchore/syft@v1
+          output-file: frontend.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - uses: anchore/sbom-action@v0.24.4
         with:
-          source: dir:.
+          path: .
           format: cyclonedx-json
-          output: repository.cdx.json
+          output-file: repository.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
       - uses: actions/upload-artifact@v4
         with:
           name: dependency-sboms
@@ -123,32 +129,36 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build images for scanning
         run: |
-          docker build -t serviceops-backend:${GITHUB_SHA} ./backend
-          docker build -t serviceops-frontend:${GITHUB_SHA} ./frontend
-      - uses: aquasecurity/trivy-action@0.28.0
+          docker build -t "serviceops-backend:${GITHUB_SHA}" ./backend
+          docker build -t "serviceops-frontend:${GITHUB_SHA}" ./frontend
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: serviceops-backend:${{ github.sha }}
           format: table
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: serviceops-frontend:${{ github.sha }}
           format: table
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: '1'
-      - uses: anchore/syft@v1
+      - uses: anchore/sbom-action@v0.24.4
         with:
-          source: image:serviceops-backend:${{ github.sha }}
+          image: serviceops-backend:${{ github.sha }}
           format: cyclonedx-json
-          output: backend-image.cdx.json
-      - uses: anchore/syft@v1
+          output-file: backend-image.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
+      - uses: anchore/sbom-action@v0.24.4
         with:
-          source: image:serviceops-frontend:${{ github.sha }}
+          image: serviceops-frontend:${{ github.sha }}
           format: cyclonedx-json
-          output: frontend-image.cdx.json
+          output-file: frontend-image.cdx.json
+          upload-artifact: false
+          upload-release-assets: false
       - uses: actions/upload-artifact@v4
         with:
           name: container-sboms
