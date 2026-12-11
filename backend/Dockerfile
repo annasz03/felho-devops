@@ -13,6 +13,7 @@ RUN apt-get update \
     && groupadd --system serviceops && useradd --system --gid serviceops serviceops
 WORKDIR /app
 COPY --from=build --chown=serviceops:serviceops /workspace/target/serviceops-backend-1.0.0.jar app.jar
+LABEL org.opencontainers.image.source="https://github.com/annasz03/felho-devops"
 USER serviceops
 EXPOSE 8080
 ENTRYPOINT ["java","-jar","app.jar"]
