@@ -1,0 +1,16 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: serviceops-production
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/example/serviceops.git
+    targetRevision: main
+    path: kubernetes/overlays/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: serviceops-production
+  syncPolicy:
+    automated: {prune: true,selfHeal: true}

@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: postgres, namespace: serviceops}
+spec:
+  serviceName: postgres
+  replicas: 1
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - {name: POSTGRES_DB, value: serviceops}
+            - {name: POSTGRES_USER, valueFrom: {secretKeyRef: {name: serviceops-secrets, key: POSTGRES_USER}}}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: serviceops-secrets, key: POSTGRES_PASSWORD}}}
+          ports: [{containerPort: 5432}]
+          volumeMounts: [{name: data, mountPath: /var/lib/postgresql/data}]
+          readinessProbe: {exec: {command: ["pg_isready","-U","serviceops"]},initialDelaySeconds: 5,periodSeconds: 5}
+          livenessProbe: {exec: {command: ["pg_isready","-U","serviceops"]},initialDelaySeconds: 20,periodSeconds: 10}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec: {accessModes: ["ReadWriteOnce"],resources: {requests: {storage: 1Gi}}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: serviceops}
+spec:
+  clusterIP: None
+  selector: {app: postgres}
+  ports: [{port: 5432,targetPort: 5432}]

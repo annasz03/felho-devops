@@ -1,0 +1,29 @@
+groups:
+  - name: serviceops
+    rules:
+      - alert: ServiceOpsApiAvailabilityBelowSLO
+        expr: |
+          1 - (
+            sum(rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            /
+            sum(rate(http_server_requests_seconds_count[5m]))
+          ) < 0.995
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: API availability is below the 99.5% SLO.
+      - alert: ServiceOpsP95LatencyAboveSLO
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket[5m])) by (le)) > 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: API p95 latency is above 500 ms.
+      - alert: ServiceOpsServiceDown
+        expr: serviceops_services_down > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: At least one monitored service is down.

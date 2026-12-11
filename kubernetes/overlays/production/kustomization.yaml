@@ -1,0 +1,32 @@
+resources:
+  - ../../base
+namespace: serviceops-production
+images:
+  - name: ghcr.io/replace-me/serviceops-backend
+    newName: ghcr.io/replace-me/serviceops-backend
+    newTag: production
+  - name: ghcr.io/replace-me/serviceops-frontend
+    newName: ghcr.io/replace-me/serviceops-frontend
+    newTag: production
+patches:
+  - target:
+      kind: Deployment
+      name: backend
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: jdbc:postgresql://postgres:5432/serviceops
+  - target:
+      kind: Deployment
+      name: backend
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/4/value
+        value: http://serviceops.local
+  - target:
+      kind: Ingress
+      name: serviceops
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: serviceops.local

@@ -1,0 +1,32 @@
+resources:
+  - ../../base
+namespace: serviceops-staging
+images:
+  - name: ghcr.io/replace-me/serviceops-backend
+    newName: ghcr.io/replace-me/serviceops-backend
+    newTag: staging
+  - name: ghcr.io/replace-me/serviceops-frontend
+    newName: ghcr.io/replace-me/serviceops-frontend
+    newTag: staging
+patches:
+  - target:
+      kind: Deployment
+      name: backend
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/0/value
+        value: jdbc:postgresql://postgres:5432/serviceops
+  - target:
+      kind: Deployment
+      name: backend
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/env/4/value
+        value: http://serviceops-staging.local
+  - target:
+      kind: Ingress
+      name: serviceops
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: serviceops-staging.local

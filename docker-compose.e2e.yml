@@ -1,0 +1,4 @@
+services:
+  backend:
+    environment:
+      MONITOR_EVALUATION_INTERVAL_MS: 500

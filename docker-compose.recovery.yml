@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-serviceops}
+      POSTGRES_USER: ${POSTGRES_USER:-serviceops}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate local credentials with scripts/init-local-env.ps1}
+    volumes:
+      - postgres-recovery-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-serviceops} -d ${POSTGRES_DB:-serviceops}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-serviceops}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-serviceops}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Generate local credentials with scripts/init-local-env.ps1}
+      JWT_SECRET: ${JWT_SECRET:?Generate local credentials with scripts/init-local-env.ps1}
+      MONITOR_EVALUATION_INTERVAL_MS: 3600000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  postgres-recovery-data:
