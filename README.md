@@ -1,20 +1,20 @@
 # ServiceOps
 
-ServiceOps is an individually maintainable service-monitoring and incident-management system. It stores users, services, heartbeats, and incidents in PostgreSQL; evaluates missing heartbeats in the backend; and exposes the results through an Angular dashboard and Prometheus metrics.
+A ServiceOps egy egyéni fejlesztő által is karbantartható szolgáltatásfigyelő és incidenskezelő rendszer. A felhasználókat, szolgáltatásokat, heartbeateket és incidenseket PostgreSQL-ben tárolja; a backend figyeli az elmaradó heartbeateket; az eredményeket Angular-irányítópulton és Prometheus-metrikákon keresztül teszi elérhetővé.
 
-The project is intended as a one-person university assignment. It uses a modular monolith rather than microservices so its monitoring, security, persistence, release, and recovery practices remain reproducible on a developer workstation.
+A projekt egy egyéni egyetemi beadandóhoz készült. Mikroszolgáltatások helyett moduláris monolit architektúrát használ, hogy a megfigyelés, a biztonság, az adattárolás, a kiadás és a helyreállítás folyamata fejlesztői gépen is reprodukálható maradjon.
 
-## Features
+## Funkciók
 
-- BCrypt account passwords, signed JWT login, protected APIs, owner-scoped services/incidents, and per-service heartbeat keys.
-- Heartbeat persistence, scheduled health evaluation, duplicate incident prevention, and recovery resolution.
-- Incident acknowledgement, comments, and asynchronous webhook notifications with bounded request timeouts and retry attempts.
-- Angular registration, login, dashboard, service entry, incident status, and settings views.
-- PostgreSQL/Flyway, Docker Compose, Prometheus/Grafana, GitHub Actions, Kustomize overlays, and Argo CD definition.
+- BCrypt-alapú jelszótárolás, aláírt JWT-vel történő bejelentkezés, védett API-k, tulajdonoshoz kötött szolgáltatások és incidensek, valamint szolgáltatásonkénti heartbeat-kulcsok.
+- Heartbeat-adatok tartós tárolása, ütemezett állapotellenőrzés, ismétlődő incidensek megelőzése és helyreálláskor az incidensek lezárása.
+- Incidensek nyugtázása, megjegyzések és aszinkron webhookértesítések korlátozott kérési időtúllépéssel és újrapróbálkozással.
+- Angular-felület regisztrációhoz, bejelentkezéshez, irányítópulthoz, szolgáltatásfelvételhez, incidenskezeléshez és beállításokhoz.
+- PostgreSQL/Flyway, Docker Compose, Prometheus/Grafana, GitHub Actions, Kustomize-overlayek és Argo CD-konfiguráció.
 
-## Start locally
+## Helyi indítás
 
-Prerequisites: Docker Desktop/Engine with Compose, Windows PowerShell, and (for local tests) Java 21/Maven, Node 24/npm, and Chromium.
+Előfeltételek: Docker Desktop vagy Docker Engine Compose-támogatással, Windows PowerShell, valamint (a helyi tesztekhez) Java 21/Maven, Node 24/npm és Chromium.
 
 ```powershell
 Copy-Item .env.example .env
@@ -22,17 +22,17 @@ powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\init-local-env
 docker compose up --build --wait
 ```
 
-The credential-generation script fills missing/example values in `.env` with random local-only values; rerunning it preserves existing credentials. `.env` is ignored by Git. Never reuse these values outside a local development environment. For a custom UI host, set `CORS_ALLOWED_ORIGINS` to a comma-separated list of trusted browser origins.
+A hitelesítőadatokat előkészítő szkript véletlenszerű, csak helyi használatra szánt értékekkel tölti ki a hiányzó vagy példaértékű beállításokat a `.env` fájlban. Újrafuttatáskor megtartja a már beállított értékeket. A Git figyelmen kívül hagyja a `.env` fájlt. Ezeket az értékeket ne használd helyi fejlesztői környezeten kívül. Egyedi UI-host esetén a `CORS_ALLOWED_ORIGINS` változóban add meg a megbízható böngésző-origin-ek vesszővel elválasztott listáját.
 
-| Component | Address |
+| Összetevő | Cím |
 |---|---|
-| Angular UI | http://localhost:4200 |
+| Angular-felület | http://localhost:4200 |
 | Backend API | http://localhost:8080/api/v1 |
-| Actuator health | http://localhost:8080/actuator/health |
+| Actuator állapotellenőrzés | http://localhost:8080/actuator/health |
 | Prometheus | http://localhost:9090 |
-| Grafana | http://localhost:3000 (username `admin`; password is in `.env`) |
+| Grafana | http://localhost:3000 (felhasználónév: `admin`; a jelszó a `.env` fájlban található) |
 
-Compose publishes local services only on loopback. Register through the UI. Create a monitored service and retain the one-time API key shown on creation. Send a heartbeat:
+A Docker Compose csak a helyi gép loopback interfészén teszi elérhetővé a szolgáltatásokat. Regisztrálj a felületen, majd hozz létre egy figyelt szolgáltatást. Mentsd el a létrehozáskor egyszer megjelenített API-kulcsot, majd küldj heartbeatet:
 
 ```powershell
 curl.exe -X POST http://localhost:8080/api/v1/heartbeats/SERVICE_ID `
@@ -41,9 +41,9 @@ curl.exe -X POST http://localhost:8080/api/v1/heartbeats/SERVICE_ID `
   --data-binary '{"status":"UP","responseTimeMs":35}'
 ```
 
-For cleanup, use `docker compose down`; it preserves the PostgreSQL named volume. `docker compose down -v` deletes local database state.
+Leállításhoz használd a `docker compose down` parancsot; ez megőrzi a PostgreSQL névvel ellátott kötetét. A `docker compose down -v` törli a helyi adatbázis-adatokat.
 
-## Tests and checks
+## Tesztek és ellenőrzések
 
 ```powershell
 cd backend
@@ -60,11 +60,11 @@ npx playwright install chromium
 npm test
 ```
 
-The E2E Playwright configuration starts Compose with a short evaluation interval outside CI. The three journeys cover account/service registration, unauthorized and accepted heartbeat calls, and missed-heartbeat incident recovery.
+A Playwright E2E-konfiguráció CI-n kívül rövidített állapotellenőrzési időközzel indítja el a Compose-környezetet. A három folyamat a fiók- és szolgáltatásregisztrációt, a hibás és érvényes heartbeat-kulcs kezelését, valamint az elmaradó heartbeat után keletkező incidens helyreállítását ellenőrzi.
 
-## Kubernetes / GitOps
+## Kubernetes és GitOps
 
-Build and deploy locally to a pre-created Kind cluster:
+Telepítsd helyben egy előre létrehozott Kind-klaszterre:
 
 ```powershell
 Copy-Item .env.example .env
@@ -73,13 +73,20 @@ powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\deploy-kind.ps
 kubectl port-forward service/frontend 4200:80 -n serviceops-development
 ```
 
-The script builds and loads local images, creates a namespace-local Kubernetes Secret from `.env`, applies the development Kustomize overlay, then waits for both rollouts. Staging and production overlays use separate namespaces and ingress hosts (`serviceops-staging.local`, `serviceops.local`); development accepts the documented localhost port-forward and `serviceops-development.local`. Change image tags to an immutable commit SHA before promotion; use `kubectl rollout undo deployment/backend -n serviceops-production` and the matching frontend command for rollback.
+A szkript felépíti és betölti a helyi konténerképeket, a `.env` fájlból Kubernetes Secretet hoz létre a névtérben, alkalmazza a development Kustomize-overlayt, majd megvárja mindkét telepítés sikeres indulását. A staging és production overlayek külön névteret és ingress-hostot használnak (`serviceops-staging.local`, `serviceops.local`); development esetén a dokumentált localhost port-forward és a `serviceops-development.local` használható. Promóció előtt állítsd a képcímkéket egy megváltoztathatatlan commit SHA-ra. Visszaállításhoz használd a `kubectl rollout undo deployment/backend -n serviceops-production` parancsot, majd ugyanígy a frontend deploymentre.
 
-`gitops/argocd/serviceops.yaml` points to this repository; Argo CD must be installed and able to access it. The CI workflow publishes SHA-tagged images on pushes to `main` and updates the development overlay in Git. Staging/production promotion remains a reviewed Git change. The workflow run is pending and no cluster sync is claimed.
+A `gitops/argocd/` könyvtár Argo CD-alkalmazásai a development és production overlayeket követik; ehhez telepített, a repositoryhoz hozzáférő Argo CD szükséges. A CI `main` ágra történő push esetén SHA-címkézett képeket publikál, és frissíti a development kívánt állapotát Gitben; ezt a development alkalmazás automatikusan egyezteti a klaszter állapotával. A staging/production promócióhoz felülvizsgált Git-módosítás szükséges, megváltoztathatatlan SHA-címkével. A távoli workflow-futás eredménye és a klaszterszinkron nincs ebből a helyi környezetből igazolva.
 
-## Backup and restore
+Az alkalmazás szinkronizálása előtt biztonságos, külső módon — például titokkezelővel — hozd létre a cél-névtérben a `serviceops-secrets` Secretet. A Kind-segédszkript development esetén ezt elvégzi. Az Argo CD-alkalmazások regisztrálásához futtasd:
 
-With the Compose database running:
+```powershell
+kubectl apply -f .\gitops\argocd\serviceops-development.yaml
+kubectl apply -f .\gitops\argocd\serviceops.yaml
+```
+
+## Mentés és visszaállítás
+
+Futó Compose-adatbázis mellett:
 
 ```powershell
 powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\backup-db.ps1
@@ -87,21 +94,21 @@ powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\restore-db.ps1
 powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\test-recovery.ps1
 ```
 
-Backups use PostgreSQL custom format (binary-safe), with a 14-day local retention default. `test-recovery.ps1` creates a uniquely named, isolated Compose project and volume, starts the backend to initialize the schema, then inserts a marker, backs up, deletes the marker, restores, verifies it, and removes only that temporary environment. It does not touch the normal Compose database. See [docs/disaster-recovery.md](docs/disaster-recovery.md) for results and limitations.
+A mentés PostgreSQL egyedi, binárisbiztos formátumát használja; az alapértelmezett helyi megőrzési idő 14 nap. A `test-recovery.ps1` egyedi nevű, elkülönített Compose-projektet és kötetet hoz létre, elindítja a backendet a séma inicializálásához, majd beszúr egy jelölőrekordot, mentést készít, törli a rekordot, visszaállítja a mentést, ellenőrzi a rekordot, végül csak az ideiglenes környezetet távolítja el. A szokásos Compose-adatbázist nem módosítja. Az eredményeket és korlátozásokat a [helyreállítási dokumentáció](docs/disaster-recovery.md) ismerteti.
 
-## Architecture and evidence
+## Architektúra és bizonyítékok
 
-- Architecture and decisions: [docs/architecture.md](docs/architecture.md), [docs/architecture-decisions.md](docs/architecture-decisions.md)
-- Security and observability: [docs/security.md](docs/security.md), [docs/observability.md](docs/observability.md)
-- CI/CD and recovery: [docs/ci-cd.md](docs/ci-cd.md), [docs/disaster-recovery.md](docs/disaster-recovery.md)
-- User journeys and AI disclosure: [docs/user-journeys.md](docs/user-journeys.md), [docs/ai-usage.md](docs/ai-usage.md)
-- Requirement-by-requirement evidence: [docs/grading-matrix.md](docs/grading-matrix.md)
+- Architektúra és döntések: [docs/architecture.md](docs/architecture.md), [docs/architecture-decisions.md](docs/architecture-decisions.md)
+- Biztonság és megfigyelhetőség: [docs/security.md](docs/security.md), [docs/observability.md](docs/observability.md)
+- CI/CD és helyreállítás: [docs/ci-cd.md](docs/ci-cd.md), [docs/disaster-recovery.md](docs/disaster-recovery.md)
+- Felhasználói folyamatok és AI-használat: [docs/user-journeys.md](docs/user-journeys.md), [docs/ai-usage.md](docs/ai-usage.md)
+- Követelményenkénti bizonyítékok: [docs/grading-matrix.md](docs/grading-matrix.md)
 
-The matrix separates implemented capabilities from checks actually run. A local manifest render or Docker build is not evidence that a remote GitHub Actions workflow or Argo CD sync has run.
+Az értékelési mátrix különválasztja a megvalósított képességeket a ténylegesen lefuttatott ellenőrzésektől. A helyi manifest-renderelés vagy Docker-build önmagában nem bizonyítja, hogy a távoli GitHub Actions workflow vagy az Argo CD-szinkron is lefutott.
 
-## Troubleshooting
+## Hibaelhárítás
 
-- If Compose reports missing credentials, run `scripts/init-local-env.ps1` after copying `.env.example`.
-- If a port is occupied, change the relevant port in `.env`.
-- If the backend does not become healthy, inspect `docker compose logs backend postgres`.
-- To start clean without removing containers manually, run `docker compose down`; only use `-v` when you intend to delete local data.
+- Ha a Compose hiányzó hitelesítőadatokra panaszkodik, másold át a `.env.example` fájlt `.env` néven, majd futtasd a `scripts/init-local-env.ps1` szkriptet.
+- Ha egy port foglalt, módosítsd a hozzá tartozó értéket a `.env` fájlban.
+- Ha a backend nem válik egészségessé, nézd meg a `docker compose logs backend postgres` kimenetét.
+- A konténerek kézi törlése nélkül indítsd újra a környezetet a `docker compose down` paranccsal; a `-v` kapcsolót csak akkor használd, ha törölni akarod a helyi adatokat.
