@@ -32,13 +32,17 @@ A hitelesítőadatokat előkészítő szkript véletlenszerű, csak helyi haszn�
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:3000 (felhasználónév: `admin`; a jelszó a `.env` fájlban található) |
 
-A Docker Compose csak a helyi gép loopback interfészén teszi elérhetővé a szolgáltatásokat. Regisztrálj a felületen, majd hozz létre egy figyelt szolgáltatást. Mentsd el a létrehozáskor egyszer megjelenített API-kulcsot, majd küldj heartbeatet:
+A Docker Compose csak a helyi gép loopback interfészén teszi elérhetővé a szolgáltatásokat. Regisztrálj a felületen, majd hozz létre egy figyelt szolgáltatást. Mentsd el a létrehozáskor egyszer megjelenített API-kulcsot, állítsd be a `SERVICE_ID` és `SERVICE_API_KEY` környezeti változókat, majd küldj heartbeatet:
 
 ```powershell
-curl.exe -X POST http://localhost:8080/api/v1/heartbeats/SERVICE_ID `
-  -H "X-Service-API-Key: SERVICE_API_KEY" `
-  -H "Content-Type: application/json" `
-  --data-binary '{"status":"UP","responseTimeMs":35}'
+$serviceId = $env:SERVICE_ID
+$headers = @{ "X-Service-API-Key" = $env:SERVICE_API_KEY }
+$body = @{ status = "UP"; responseTimeMs = 35 } | ConvertTo-Json
+Invoke-RestMethod -Method Post `
+  -Uri "http://localhost:8080/api/v1/heartbeats/$serviceId" `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body $body
 ```
 
 Leállításhoz használd a `docker compose down` parancsot; ez megőrzi a PostgreSQL névvel ellátott kötetét. A `docker compose down -v` törli a helyi adatbázis-adatokat.
