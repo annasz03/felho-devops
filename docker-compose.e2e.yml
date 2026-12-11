@@ -2,3 +2,4 @@ services:
   backend:
     environment:
       MONITOR_EVALUATION_INTERVAL_MS: 500
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://frontend

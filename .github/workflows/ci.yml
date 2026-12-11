@@ -42,12 +42,24 @@ jobs:
       - run: npm test
         working-directory: frontend
 
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Validate Kustomize overlays
+        run: |
+          for overlay in development staging production; do
+            kubectl kustomize "kubernetes/overlays/$overlay" >/dev/null
+          done
+
   e2e:
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     env:
       POSTGRES_PASSWORD: e2e-only-not-a-production-secret
       JWT_SECRET: e2e-only-not-a-production-secret-with-more-than-32-bytes
+      GRAFANA_ADMIN_PASSWORD: e2e-only-not-a-production-secret
       MONITOR_EVALUATION_INTERVAL_MS: '500'
     steps:
       - uses: actions/checkout@v4
@@ -145,7 +157,7 @@ jobs:
 
   publish:
     if: github.event_name == 'push'
-    needs: [backend, frontend, e2e, security, container-security]
+    needs: [backend, frontend, manifests, e2e, security, container-security]
     runs-on: ubuntu-latest
     permissions:
       contents: write

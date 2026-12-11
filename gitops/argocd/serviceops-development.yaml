@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: serviceops-development
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/annasz03/felho-devops.git
+    targetRevision: main
+    path: kubernetes/overlays/development
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: serviceops-development
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
