@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/example/serviceops.git
+    repoURL: https://github.com/annasz03/felho-devops.git
     targetRevision: main
     path: kubernetes/overlays/production
   destination:

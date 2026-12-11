@@ -4,6 +4,6 @@ AI assistance generated the initial repository structure, Spring Boot and Angula
 
 This rubric review found and fixed additional issues: the multi-replica scheduler could race to create duplicate incidents; browser CORS was hard-coded to localhost and blocked other ingress hosts; registration failures had no visible feedback; local secret initialization rotated credentials on every run; and the recovery test could restore into the normal development database. The fixes add transactional row locking, configurable per-environment CORS/hosts, visible registration errors, idempotent local secrets, and a disposable recovery Compose project.
 
-Validation performed in this workspace is listed in `docs/grading-matrix.md`. The review was technical and evidence-based; no independent external security audit, GitHub Actions run, GHCR publish, or Argo CD deployment is claimed.
+Validation performed in this workspace is listed in `docs/grading-matrix.md`. The review was technical and evidence-based; no independent external security audit, completed GitHub Actions run, GHCR publish, or Argo CD deployment is claimed.
 
 Known limitations: generated code still requires ongoing maintainer review, production secret management, GitHub repository configuration, and live-cluster validation before release. Dependency scanning must be repeated as dependencies and base images change.

@@ -75,7 +75,7 @@ kubectl port-forward service/frontend 4200:80 -n serviceops-development
 
 The script builds and loads local images, creates a namespace-local Kubernetes Secret from `.env`, applies the development Kustomize overlay, then waits for both rollouts. Staging and production overlays use separate namespaces and ingress hosts (`serviceops-staging.local`, `serviceops.local`); development accepts the documented localhost port-forward and `serviceops-development.local`. Change image tags to an immutable commit SHA before promotion; use `kubectl rollout undo deployment/backend -n serviceops-production` and the matching frontend command for rollback.
 
-`gitops/argocd/serviceops.yaml` must be configured with the actual Git repository URL and Argo CD installed. The CI workflow publishes SHA-tagged images on pushes to `main` and updates the development overlay in Git. Staging/production promotion remains a reviewed Git change. No cluster or GHCR deployment is claimed as run by this repository checkout.
+`gitops/argocd/serviceops.yaml` points to this repository; Argo CD must be installed and able to access it. The CI workflow publishes SHA-tagged images on pushes to `main` and updates the development overlay in Git. Staging/production promotion remains a reviewed Git change. The workflow run is pending and no cluster sync is claimed.
 
 ## Backup and restore
 
