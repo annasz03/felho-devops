@@ -12,6 +12,10 @@ A Micrometer automatikusan rögzíti a HTTP-kérések számát, státuszát és 
 
 A Prometheus-riasztási szabályok az API rendelkezésre állását, a p95-késleltetést és bármely szolgáltatás kiesését figyelik. A Prometheus kiértékeli a szabályokat, és megjeleníti a riasztások állapotát; Alertmanager-fogadó vagy kézbesítési útvonal nincs beállítva. Az értékek tényleges Prometheus-idősorokból származnak, nem előre beültetett alkalmazás-számlálókból. Új vagy helyi telepítésnél forgalomra és elegendő scrape-időre van szükség, mielőtt a ráták statisztikailag értelmezhetők; előzetes alapértékeket nem feltételezünk.
 
+## Élő Grafana-ellenőrzés
+
+2026-12-12-én a helyi Grafana ServiceOps-dashboardja tényleges metrikaadatokat jelenített meg. Ez igazolja, hogy a dashboard adatforrásából érkezett adat; számszerű SLI/SLO-eredményt vagy célérték-teljesülést önmagában nem bizonyít. Külön képernyőkép vagy konkrét panelérték nem került megőrzésre.
+
 ## Élő Kind-ellenőrzés
 
-2026-12-12-én a helyi Kind-klaszter metrics-server szolgáltatása CPU-metrikát adott a backend HPA-nak (`5%/70%` célérték), a Prometheus target és a Grafana health végpont korábbi ellenőrzései mellett. A Kind kubelet-tanúsítványának hiányzó IP SAN-ja miatt a klaszter metrics-server Deploymentjéhez helyben, kézzel hozzá kellett adni a `--kubelet-insecure-tls` argumentumot. Ez kizárólag izolált fejlesztői laborban elfogadható ellenőrzési kerülőút; éles környezetben megfelelő kubelet-tanúsítványt kell használni. A kézi módosítás nincs deklarálva a repositoryban, ezért tiszta klaszterre történő reprodukálása külön konfigurációs feladat.
+2026-12-12-én a helyi Kind-klaszter metrics-server szolgáltatása CPU-metrikát adott a backend HPA-nak (`5%/70%` célérték), a Prometheus target és a Grafana health végpont ellenőrzése mellett. A Kind kubelet-tanúsítványának hiányzó IP SAN-ja miatt a metrics-server Deploymentjéhez helyben, kézzel hozzá kellett adni a `--kubelet-insecure-tls` argumentumot. Ez a TLS-ellenőrzést megkerülő beállítás kizárólag izolált fejlesztői laborban elfogadható; éles környezetben megfelelő kubelet-tanúsítványt és annak ellenőrzését kell használni. A kézi módosítás nincs deklarálva a repositoryban, ezért tiszta klaszterre történő reprodukálása külön konfigurációs feladat.
