@@ -200,7 +200,11 @@ jobs:
         run: |
           sed -i "s#newName: ghcr.io/replace-me/serviceops-backend#newName: $IMAGE_PREFIX/serviceops-backend#" kubernetes/overlays/development/kustomization.yaml
           sed -i "s#newName: ghcr.io/replace-me/serviceops-frontend#newName: $IMAGE_PREFIX/serviceops-frontend#" kubernetes/overlays/development/kustomization.yaml
-          sed -i "s#newTag: development#newTag: ${GITHUB_SHA}#g" kubernetes/overlays/development/kustomization.yaml
+          sed -i "s#newTag: .*#newTag: ${GITHUB_SHA}#g" kubernetes/overlays/development/kustomization.yaml
+          for image in backend frontend; do
+            grep -Fq "newName: $IMAGE_PREFIX/serviceops-$image" kubernetes/overlays/development/kustomization.yaml
+          done
+          test "$(grep -Fc "newTag: ${GITHUB_SHA}" kubernetes/overlays/development/kustomization.yaml)" -eq 2
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add kubernetes/overlays/development/kustomization.yaml
