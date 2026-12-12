@@ -30,6 +30,8 @@ A hitelesítőadatokat előkészítő szkript véletlenszerű, csak helyi haszn�
 | Backend API | http://localhost:8080/api/v1 |
 | Actuator állapotellenőrzés | http://localhost:8080/actuator/health |
 | Prometheus | http://localhost:9090 |
+| Alertmanager | http://localhost:9093 |
+| Mailpit inbox (helyi riasztási e-mailek) | http://localhost:8025 |
 | Grafana | http://localhost:3000 (felhasználónév: `admin`; a jelszó a `.env` fájlban található) |
 
 A Docker Compose csak a helyi gép loopback interfészén teszi elérhetővé a szolgáltatásokat. Regisztrálj a felületen, majd hozz létre egy figyelt szolgáltatást. Mentsd el a létrehozáskor egyszer megjelenített API-kulcsot, állítsd be a `SERVICE_ID` és `SERVICE_API_KEY` környezeti változókat, majd küldj heartbeatet:
