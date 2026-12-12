@@ -73,11 +73,12 @@ Telepítsd helyben egy előre létrehozott Kind-klaszterre:
 ```powershell
 Copy-Item .env.example .env
 powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\init-local-env.ps1
-powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\deploy-kind.ps1
+powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\setup-kind-metrics-server.ps1 -Cluster serviceops-lab
+powershell.exe -ExecutionPolicy Bypass -NoProfile -File .\scripts\deploy-kind.ps1 -Cluster serviceops-lab
 kubectl port-forward service/frontend 4200:80 -n serviceops-development
 ```
 
-A szkript felépíti és betölti a helyi konténerképeket, a `.env` fájlból Kubernetes Secretet hoz létre a névtérben, alkalmazza a development Kustomize-overlayt, majd megvárja mindkét telepítés sikeres indulását. A staging és production overlayek külön névteret és ingress-hostot használnak (`serviceops-staging.local`, `serviceops.local`); development esetén a dokumentált localhost port-forward és a `serviceops-development.local` használható. Promóció előtt állítsd a képcímkéket egy megváltoztathatatlan commit SHA-ra. Argo CD által kezelt környezetben a rollbacket a megfelelő Kustomize-overlay korábbi, publikált SHA-tagjére történő visszaállításával végezd, külön commitban; a rolloutot az Argo CD hajtja végre. Közvetlen `kubectl rollout undo` helyett a Gitben tárolt kívánt állapotot módosítsd, mert az Argo CD önjavítása felülírná a kézi változtatást. A kipróbált eljárás a [helyreállítási dokumentációban](docs/disaster-recovery.md) található.
+A metrics-server előkészítő szkript a rögzített `v0.9.1` kiadást telepíti, ellenőrzi a Metrics API-t, és kizárólag létező Kind-klaszterhez engedélyezi a helyi `--kubelet-insecure-tls` kerülőutat. Ez csak izolált fejlesztői laborra való, éles klaszterhez ne használd. A deploy szkript felépíti és betölti a helyi konténerképeket, a `.env` fájlból Kubernetes Secretet hoz létre a névtérben, alkalmazza a development Kustomize-overlayt, majd megvárja mindkét telepítés sikeres indulását. A staging és production overlayek külön névteret és ingress-hostot használnak (`serviceops-staging.local`, `serviceops.local`); development esetén a dokumentált localhost port-forward és a `serviceops-development.local` használható. Promóció előtt állítsd a képcímkéket egy megváltoztathatatlan commit SHA-ra. Argo CD által kezelt környezetben a rollbacket a megfelelő Kustomize-overlay korábbi, publikált SHA-tagjére történő visszaállításával végezd, külön commitban; a rolloutot az Argo CD hajtja végre. Közvetlen `kubectl rollout undo` helyett a Gitben tárolt kívánt állapotot módosítsd, mert az Argo CD önjavítása felülírná a kézi változtatást. A kipróbált eljárás a [helyreállítási dokumentációban](docs/disaster-recovery.md) található.
 
 Ha a helyi Kind-klaszterben az Ingress útvonalat is ellenőrizni szeretnéd, telepítsd az opcionális, verziórögzített Traefik Helm chartot:
 
