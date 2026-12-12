@@ -1,15 +1,15 @@
-# Security
+# Biztonság
 
-- Passwords use BCrypt.
-- JWTs are signed HMAC tokens and expire after one hour by default.
-- Protected APIs require a Bearer token.
-- Service ownership is checked for CRUD operations.
-- Heartbeat APIs require `X-Service-API-Key`.
-- Service API keys are generated from 256 random bits, stored as SHA-256 digests, compared in constant time, and returned only at creation time. The high-entropy random key makes a fast digest suitable; user passwords remain BCrypt-hashed.
-- Logout is intentionally stateless: the client removes the token. Revocation would require a server-side token/jti denylist.
-- Secrets are environment variables or Kubernetes Secret references. The committed values are examples only.
-- A historical GitHub secret-scanning alert was reported for `README.md` in commit `5864ea9`. The current Gitleaks run does not by itself establish whether that historical value was real, revoked, or the alert resolved; verify those points and revoke/rotate it if it was a real credential.
-- Local credentials are generated once and retained on repeat initialization; Compose-published ports bind to loopback, and the Grafana admin password is generated rather than using a shared default.
-- Trivy scans the filesystem and images; Syft emits CycloneDX JSON.
-- Production secrets should be supplied by an external secret manager or sealed-secrets solution rather than committed plaintext.
-- CI runs Gitleaks and fails Trivy filesystem/image scans for unfixed CRITICAL or HIGH findings. `npm audit --audit-level=high` is part of CI. The current audit reports no HIGH/CRITICAL npm issues, but does report moderate `glob` advisories in Karma's legacy test-runner dependency; pinning it to `glob` 15 breaks Karma's file discovery. Keep the high-severity gate explicit and revisit this dependency when migrating the test runner.
+- A jelszavak tárolása BCrypt-hasheléssel történik.
+- A JWT-k aláírt HMAC-tokenek, alapértelmezett lejáratuk egy óra.
+- A védett API-k Bearer-tokent követelnek meg.
+- A CRUD-műveleteknél az alkalmazás ellenőrzi a szolgáltatás tulajdonosát.
+- A heartbeat API-khoz `X-Service-API-Key` szükséges.
+- A szolgáltatás-API-kulcsok 256 véletlen bitből készülnek, az adatbázisban SHA-256 lenyomatként szerepelnek, az összehasonlításuk állandó idejű, és a felhasználó csak a létrehozáskor kapja meg a kulcsot. A kulcs nagy entrópiája miatt megfelelő a gyors hash; a felhasználói jelszavak továbbra is BCrypt-hasheltek.
+- A kijelentkezés szándékosan állapotmentes: a kliens törli a tokent. A visszavonáshoz szerveroldali token-/jti-tiltólista kellene.
+- A titkok környezeti változókból vagy Kubernetes Secret-hivatkozásokból érkeznek. A repositoryban tárolt értékek kizárólag példák.
+- A repository tulajdonosa ellenőrizte, hogy a GitHub Secret Scanning jelenleg nem jelez feloldatlan riasztást. A `5864ea9` commitban a `README.md` fájlhoz korábban riasztás tartozott; a jelenlegi riasztási állapot önmagában nem bizonyítja, hogy az érték valódi volt-e, illetve hogy visszavonták-e a hozzá tartozó hitelesítőadatot.
+- A helyi hitelesítőadatok egyszer generálódnak, ismételt inicializáláskor megmaradnak; a Compose által közzétett portok csak loopback interfészre kötnek, a Grafana adminjelszava pedig generált, nem közös alapértelmezett érték.
+- A Trivy a fájlrendszert és a konténerképeket vizsgálja; a Syft CycloneDX JSON SBOM-ot állít elő.
+- Éles környezetben a titkokat külső titokkezelőből vagy Sealed Secrets-megoldásból kell biztosítani, nem verziókezelt, sima szövegként.
+- A CI Gitleaks-vizsgálatot futtat, és a Trivy fájlrendszer-/image-vizsgálatai hibával állnak le, ha javítatlan CRITICAL vagy HIGH találatot észlelnek. A CI része az `npm audit --audit-level=high` is. A jelenlegi audit nem jelez HIGH/CRITICAL npm-problémát, de közepes súlyosságú `glob`-tanácsokat jelez a Karma régi tesztfuttató-függőségében; a `glob` 15-re rögzítés megszakítja a Karma fájlkeresését. A magas súlyosságú ellenőrzési küszöböt tartsd meg, és a tesztfuttató cseréjekor vizsgáld felül ezt a függőséget.

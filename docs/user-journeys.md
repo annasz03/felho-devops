@@ -1,25 +1,25 @@
-# User Journeys
+# Felhasználói folyamatok
 
-## 1: Register and create a service
-Precondition: frontend and backend are running.
-1. Register a user and sign in.
-2. Open Services and submit a valid service.
-Expected: the service appears on the dashboard and the one-time API key is returned.
-Failure case: invalid registration data is rejected with a validation response.
-Automated: `e2e/tests/journeys.spec.ts` (Playwright).
+## 1. Regisztráció és szolgáltatás létrehozása
+Előfeltétel: a frontend és a backend fut.
+1. Regisztrálj egy felhasználót, majd jelentkezz be.
+2. Nyisd meg a Services oldalt, és küldj be egy érvényes szolgáltatást.
+Elvárt eredmény: a szolgáltatás megjelenik az irányítópulton, a rendszer pedig egyszer megmutatja az API-kulcsot.
+Hibafolyamat: érvénytelen regisztrációs adat esetén a rendszer validációs hibát ad vissza.
+Automatizált ellenőrzés: `e2e/tests/journeys.spec.ts` (Playwright).
 
-## 2: Heartbeat, incident and recovery
-Precondition: a service and API key exist.
-1. Stop submitting heartbeats beyond the configured threshold.
-2. Wait for the scheduled evaluator.
-3. Submit a healthy heartbeat.
-Expected: one OPEN incident is created; a valid heartbeat immediately marks the service HEALTHY and resolves the incident.
-Failure cases: wrong API keys receive 401; subsequent evaluations do not create duplicate active incidents.
-Automated: `backend/src/test/java/dev/serviceops/scheduled/HealthEvaluationSchedulerTest.java`, `backend/src/test/java/dev/serviceops/service/ServiceManagerTest.java`, and the Playwright recovery case.
+## 2. Heartbeat, incidens és helyreállás
+Előfeltétel: létezik szolgáltatás és hozzá tartozó API-kulcs.
+1. Hagyd abba a heartbeatek küldését a beállított küszöbértéket meghaladó időre.
+2. Várd meg az ütemezett állapotellenőrzést.
+3. Küldj egészséges állapotú heartbeatet.
+Elvárt eredmény: egy OPEN incidens jön létre; az érvényes heartbeat azonnal HEALTHY állapotúra állítja a szolgáltatást, és lezárja az incidenst.
+Hibafolyamatok: hibás API-kulcsra 401-es válasz érkezik; az ismételt állapotellenőrzések nem nyitnak újabb aktív incidenseket.
+Automatizált ellenőrzés: `backend/src/test/java/dev/serviceops/scheduled/HealthEvaluationSchedulerTest.java`, `backend/src/test/java/dev/serviceops/service/ServiceManagerTest.java`, valamint a Playwright helyreállítási esete.
 
-## 3: Unauthorized retry
-1. Send a heartbeat with an incorrect service key.
-2. Receive 401.
-3. Retry using the service's valid key.
-Expected: the rejected request has no heartbeat side effects; the valid request returns 202.
-Automated: `e2e/tests/journeys.spec.ts`.
+## 3. Jogosulatlan kérés és újrapróbálkozás
+1. Küldj heartbeatet hibás szolgáltatáskulccsal.
+2. Ellenőrizd, hogy 401-es választ kapsz.
+3. Próbáld újra a szolgáltatás érvényes kulcsával.
+Elvárt eredmény: az elutasított kérés nem módosít heartbeat-adatot; az érvényes kérésre 202-es válasz érkezik.
+Automatizált ellenőrzés: `e2e/tests/journeys.spec.ts`.

@@ -1,13 +1,13 @@
-# Observability
+# Megfigyelhetőség
 
-Spring Boot Actuator exposes health and Prometheus metrics. Prometheus scrapes the backend every 15 seconds. Grafana is provisioned with a Prometheus datasource and the ServiceOps dashboard. Logs are emitted as JSON with timestamp, severity, logger, message and a validated/generated `correlationId`; the filter echoes the ID in `X-Correlation-ID`.
+A Spring Boot Actuator teszi elérhetővé az állapot- és Prometheus-metrikákat. A Prometheus 15 másodpercenként gyűjti a backend metrikáit. A Grafana Prometheus-adatforrással és előre beállított ServiceOps-dashboarddal indul. A naplók JSON-formátumúak; időbélyeget, súlyosságot, naplózót, üzenetet és ellenőrzött vagy generált `correlationId`-t tartalmaznak. A filter az azonosítót az `X-Correlation-ID` fejlécben is visszaadja.
 
-Micrometer records HTTP request count, status and latency automatically. Service gauges report active, healthy, degraded and down counts; heartbeat processing and response-time timers, health-evaluation duration, active incidents and webhook delivery failures are also exposed.
+A Micrometer automatikusan rögzíti a HTTP-kérések számát, státuszát és késleltetését. A szolgáltatás-gauge-ok az aktív, egészséges, romlott állapotú és kiesett szolgáltatások számát mutatják. Emellett elérhetők a heartbeat-feldolgozás és a válaszidő időzítői, az állapotellenőrzés időtartama, az aktív incidensek száma és a webhook-kézbesítési hibák.
 
-## SLI/SLO
+## SLI/SLO-mutatók és célértékek
 
-- API availability: `1 - (5xx responses / all HTTP responses)` over a 5-minute Prometheus rate; target 99.5%.
-- API latency: p95 request duration from the HTTP latency histogram; target below 500 ms.
-- Incident detection: missing-heartbeat event detected within two configured monitoring intervals.
+- API rendelkezésre állása: `1 - (5xx válaszok / összes HTTP-válasz)` az 5 perces Prometheus-ráta alapján; célérték: 99,5%.
+- API-késleltetés: a HTTP-késleltetési hisztogramból számolt p95 kérésidő; célérték: 500 ms alatt.
+- Incidensészlelés: a hiányzó heartbeat észlelése legfeljebb két beállított megfigyelési időközön belül.
 
-Prometheus alert rules cover API availability, p95 latency and any service-down gauge. They evaluate and show firing state in Prometheus; an Alertmanager receiver/delivery route is not configured. These values come from observed Prometheus series, not seeded application counters. A new/local installation needs traffic and scrape time before rates are statistically useful; no baseline values are assumed.
+A Prometheus-riasztási szabályok az API rendelkezésre állását, a p95-késleltetést és bármely szolgáltatás kiesését figyelik. A Prometheus kiértékeli a szabályokat, és megjeleníti a riasztások állapotát; Alertmanager-fogadó vagy kézbesítési útvonal nincs beállítva. Az értékek tényleges Prometheus-idősorokból származnak, nem előre beültetett alkalmazás-számlálókból. Új vagy helyi telepítésnél forgalomra és elegendő scrape-időre van szükség, mielőtt a ráták statisztikailag értelmezhetők; előzetes alapértékeket nem feltételezünk.

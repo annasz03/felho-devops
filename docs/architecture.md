@@ -1,12 +1,12 @@
-# Architecture
+# Architektúra
 
-ServiceOps is a modular monolith. Spring Boot owns authentication, service monitoring, incident lifecycle, persistence and integrations. Angular provides the operator UI. PostgreSQL is the system of record.
+A ServiceOps moduláris monolit. A Spring Boot kezeli a hitelesítést, a szolgáltatások megfigyelését, az incidensek életciklusát, a tartós adattárolást és az integrációkat. Az üzemeltetői felületet az Angular biztosítja. Az elsődleges adattár a PostgreSQL.
 
 ```mermaid
 flowchart LR
   Browser -->|HTTPS| Angular
   Angular -->|REST / JWT| Spring[Spring Boot]
-  Heartbeat[External application] -->|API key| Spring
+  Heartbeat[Külső alkalmazás] -->|API-kulcs| Spring
   Spring --> PostgreSQL
   Spring -->|async HTTP POST| Webhook
   Spring -->|/actuator/prometheus| Prometheus
@@ -14,11 +14,11 @@ flowchart LR
 ```
 
 ## Backend
-The backend uses controllers, DTOs, services, repositories and JPA entities. Scheduled health evaluation compares the latest heartbeat with each service interval and failure threshold, then opens or resolves incidents.
+A backend controllereket, DTO-kat, szolgáltatásokat, repository-kat és JPA-entitásokat használ. Az ütemezett állapotellenőrzés összeveti az utolsó heartbeat időpontját a szolgáltatás ellenőrzési időközével és hibaküszöbével, majd szükség esetén incidenst nyit vagy zár le.
 
-## Authentication
-Registration hashes passwords with BCrypt. Login issues a signed JWT. Bearer requests are authenticated by `JwtFilter`; service heartbeats authenticate with a separate BCrypt-verified API key.
-Browser origins are configured with `CORS_ALLOWED_ORIGINS` so the same API works behind the local Compose proxy and environment-specific Kubernetes ingress hosts.
+## Hitelesítés
+A regisztráció BCrypt segítségével hasheli a jelszavakat. Bejelentkezéskor az alkalmazás aláírt JWT-t ad ki. A Bearer-tokenes kéréseket a `JwtFilter` hitelesíti; a szolgáltatás-heartbeatek külön, BCrypt-tel ellenőrzött API-kulcsot használnak.
+A böngészőből engedélyezett origin-ek a `CORS_ALLOWED_ORIGINS` változóban állíthatók be, így ugyanaz az API működik a helyi Compose-proxy és a környezetenkénti Kubernetes ingress-hostok mögött is.
 
-## Incident lifecycle
-An incident moves OPEN → ACKNOWLEDGED → RESOLVED. Recovery resolves the active incident and sends a webhook.
+## Incidens-életciklus
+Az incidens állapotai: OPEN → ACKNOWLEDGED → RESOLVED. A szolgáltatás helyreállásakor az alkalmazás lezárja az aktív incidenst, és webhookot küld.

@@ -1,9 +1,11 @@
-# Disaster Recovery
+# Katasztrófa-helyreállítás
 
-Database backup uses `pg_dump -Fc` to create a binary-safe custom-format dump copied from the database container. Restore uses `pg_restore --clean --if-exists`; the local script retains the newest 14 days of matching dumps.
+Az adatbázis mentése a `pg_dump -Fc` paranccsal készül, egyedi formátumú, binárisbiztos dumpként, amelyet az alkalmazás adatbázis-konténeréből másolunk ki. A visszaállítás a `pg_restore --clean --if-exists` paranccsal történik; a helyi szkript a megfelelő mentések közül az utolsó 14 napét tartja meg.
 
-Run `scripts/test-recovery.ps1` to exercise the scripts. It starts a uniquely named Compose project with its own PostgreSQL volume, lets the backend apply the schema, stops the backend, inserts a unique user marker, backs up the database, deletes the marker (simulated data loss), restores the dump and checks the marker is present again. The test removes its own volume and temporary dump on exit; it never restores into the normal development database.
+Az eljárás kipróbálásához futtasd a `scripts/test-recovery.ps1` szkriptet. Ez egyedi nevű Compose-projektet és külön PostgreSQL-kötetet indít, a backenddel létrehozatja az adatbázissémát, majd leállítja a backendet. Ezután egyedi jelölőfelhasználót szúr be, mentést készít, törli a jelölőt (szimulált adatvesztés), visszaállítja a dumpot, és ellenőrzi, hogy a jelölő ismét megtalálható-e. Kilépéskor a teszt eltávolítja a saját kötetét és ideiglenes dumpját; soha nem a normál fejlesztői adatbázisba állít vissza.
 
-Recovery execution result: **passed** in an isolated Compose project. The marker was deleted and recovered from a PostgreSQL custom-format dump; the temporary database volume and dump were removed afterward. The ordinary Compose database and its persistent volume were not modified.
+A korábbi helyreállítási próba eredménye: **sikeres**. Az elkülönített Compose-projektben a jelölőt töröltük, majd egy PostgreSQL egyedi formátumú dumpból visszaállítottuk; a próba végén az ideiglenes adatbáziskötetet és dumpot eltávolítottuk. A szokásos Compose-adatbázis és annak tartós kötete nem változott.
 
-For Kubernetes rollback, use `kubectl rollout undo deployment/backend -n serviceops-production` and `kubectl rollout undo deployment/frontend -n serviceops-production`. A live cluster rollback has not been run from this local workspace. Database migrations must remain backward compatible for at least one application version; the current V1 migration has no reverse migration.
+2026-12-12-én megkísérelt újrafuttatás: **nem fejeződött be**, mert a Docker Engine névcsöve nem volt elérhető. A Compose nem tudott kapcsolódni a Docker démonhoz, ezért ez a próbálkozás nem szolgáltat új bizonyítékot a mentés és visszaállítás működésére. A tesztet a Docker elindítása után újra kell futtatni.
+
+Kubernetes-visszaállításhoz használd a `kubectl rollout undo deployment/backend -n serviceops-production` és a `kubectl rollout undo deployment/frontend -n serviceops-production` parancsot. Élő klaszteren végrehajtott rollback ebből a helyi munkakönyvtárból nem történt. Az adatbázis-migrációknak legalább egy alkalmazásverzión keresztül visszafelé kompatibilisnek kell maradniuk; a jelenlegi V1 migrációhoz nincs visszafelé irányuló migráció.

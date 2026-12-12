@@ -1,37 +1,37 @@
-# Architecture Decisions
+# Architekturális döntések
 
 ## ADR-001: Spring Boot
-- Decision: Java 21 and Spring Boot 4.0.10.
-- Reason: mature modular monolith, JPA, Security, scheduling and Actuator support.
-- Alternatives: Micronaut/Quarkus; rejected for lower familiarity and ecosystem overhead.
+- Döntés: Java 21 és Spring Boot 4.0.10.
+- Indoklás: érett ökoszisztéma moduláris monolithoz, JPA-hoz, biztonsághoz, ütemezéshez és Actuator-támogatáshoz.
+- Alternatívák: Micronaut és Quarkus; a kisebb ismertség és az ökoszisztéma többletterhe miatt nem ezeket választottam.
 
 ## ADR-002: Angular
-- Decision: Angular 22 with standalone components and functional interceptors.
-- Reason: strong routing, forms and enterprise TypeScript support.
-- Trade-off: larger build tooling than React.
+- Döntés: Angular 22, önálló komponensekkel és funkcionális interceptorokkal.
+- Indoklás: fejlett útvonalkezelés, űrlapok és nagyobb alkalmazásokhoz használható TypeScript-támogatás.
+- Kompromisszum: a build-eszköztár nagyobb, mint a React esetében.
 
 ## ADR-003: PostgreSQL
-- Decision: PostgreSQL and Flyway.
-- Reason: durable relational transactions and migrations.
-- Alternative: H2 for tests only.
+- Döntés: PostgreSQL és Flyway.
+- Indoklás: tartós relációs tranzakciók és adatbázis-migrációk.
+- Alternatíva: H2, kizárólag teszteléshez.
 
 ## ADR-004: Docker Compose
-- Decision: Compose for local reproducibility.
-- Reason: one-command database, application and observability startup.
+- Döntés: Compose a helyi környezet reprodukálhatóságához.
+- Indoklás: az adatbázis, az alkalmazás és a megfigyelhetőségi szolgáltatások egyetlen paranccsal indíthatók.
 
 ## ADR-005: Kubernetes and Kustomize
-- Decision: declarative Kustomize overlays.
-- Reason: environment separation without a cloud dependency.
+- Döntés: deklaratív Kustomize-overlayek.
+- Indoklás: környezetek elkülönítése felhőszolgáltatótól való függés nélkül.
 
 ## ADR-006: GitOps
-- Decision: Argo CD for production desired state.
-- Limitation: a cluster is not provisioned or continuously operated by this repository.
+- Döntés: Argo CD az éles kívánt állapot egyeztetéséhez.
+- Korlátozás: ez a repository nem hoz létre klasztert, és nem üzemelteti folyamatosan.
 
 ## ADR-007: Prometheus and Grafana
-- Decision: Micrometer metrics, Prometheus scraping and Grafana dashboards.
-- Reason: local, vendor-neutral observability.
+- Döntés: Micrometer-metrikák, Prometheus-adatgyűjtés és Grafana-dashboardok.
+- Indoklás: helyben futtatható, gyártófüggetlen megfigyelhetőség.
 
-## ADR-008: Serialize scheduled health evaluation
-- Decision: lock monitored-service rows while evaluating health in a database transaction.
-- Reason: Kubernetes runs multiple backend replicas; a database row lock prevents competing scheduler instances from opening duplicate active incidents for the same service.
-- Trade-off: evaluations wait on each other and heartbeats may briefly wait for the corresponding service row. The current scale and evaluation work are small enough for this simple coordination mechanism.
+## ADR-008: Az ütemezett állapotellenőrzések sorosítása
+- Döntés: az állapotellenőrzés idejére tranzakción belül zároljuk a megfigyelt szolgáltatás adatsorát.
+- Indoklás: a Kubernetes több backend-replikát futtathat; az adatbázis-adatsor zárolása megakadályozza, hogy egymással versengő ütemezők ugyanahhoz a szolgáltatáshoz több aktív incidenst nyissanak.
+- Kompromisszum: az ellenőrzések várhatnak egymásra, és a heartbeat-kérések rövid ideig várakozhatnak az adott szolgáltatás adatsorára. A jelenlegi terhelés és az ellenőrzések rövidsége mellett ez az egyszerű koordináció megfelelő.

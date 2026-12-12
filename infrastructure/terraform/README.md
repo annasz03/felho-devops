@@ -1,3 +1,3 @@
 # Terraform
 
-This local configuration demonstrates Kubernetes namespace provisioning with a reachable kubeconfig. It is optional; Kustomize is the application deployment source of truth. No cloud credentials or paid services are required.
+Ez a helyi konfiguráció bemutatja egy Kubernetes-névtér létrehozását elérhető kubeconfig használatával. Opcionális; az alkalmazás telepítésének hiteles forrása a Kustomize. Nincs szükség felhőhitelesítő adatokra vagy fizetős szolgáltatásra.
