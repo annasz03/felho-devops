@@ -79,7 +79,25 @@ kubectl port-forward service/frontend 4200:80 -n serviceops-development
 
 A szkript felépíti és betölti a helyi konténerképeket, a `.env` fájlból Kubernetes Secretet hoz létre a névtérben, alkalmazza a development Kustomize-overlayt, majd megvárja mindkét telepítés sikeres indulását. A staging és production overlayek külön névteret és ingress-hostot használnak (`serviceops-staging.local`, `serviceops.local`); development esetén a dokumentált localhost port-forward és a `serviceops-development.local` használható. Promóció előtt állítsd a képcímkéket egy megváltoztathatatlan commit SHA-ra. Visszaállításhoz használd a `kubectl rollout undo deployment/backend -n serviceops-production` parancsot, majd ugyanígy a frontend deploymentre.
 
-A `gitops/argocd/` könyvtár Argo CD-alkalmazásai a development és production overlayeket követik; ehhez telepített, a repositoryhoz hozzáférő Argo CD szükséges. A CI `main` ágra történő push esetén SHA-címkézett képeket publikál, és frissíti a development kívánt állapotát Gitben; ezt a development alkalmazás automatikusan egyezteti a klaszter állapotával. A staging/production promócióhoz felülvizsgált Git-módosítás szükséges, megváltoztathatatlan SHA-címkével. A távoli workflow-futás eredménye és a klaszterszinkron nincs ebből a helyi környezetből igazolva.
+Ha a helyi Kind-klaszterben az Ingress útvonalat is ellenőrizni szeretnéd, telepítsd az opcionális, verziórögzített Traefik Helm chartot:
+
+```powershell
+helm repo add traefik https://traefik.github.io/charts
+helm repo update
+helm upgrade --install traefik traefik/traefik --version 43.2.0 --namespace traefik-system --create-namespace --kube-context kind-serviceops-lab --values .\kubernetes\addons\kind-traefik-values.yaml
+kubectl rollout status deployment/traefik -n traefik-system --context kind-serviceops-lab
+kubectl port-forward --address 127.0.0.1 service/traefik 18080:80 -n traefik-system --context kind-serviceops-lab
+```
+
+Másik terminálban ellenőrizd a host alapján történő frontend-útválasztást:
+
+```powershell
+curl.exe -H "Host: serviceops-development.local" http://127.0.0.1:18080/
+```
+
+A helyi értékfájl az alkalmazás `nginx` IngressClass-nevét tartja meg, de Traefiket rendeli hozzá, a státuszt pedig `127.0.0.1` címre állítja. Ez kizárólag helyi port-forwardos teszthez való; éles klaszterben ne használd. A chart telepítése külön Helm-kiadás, nem része az alkalmazás Argo CD-alkalmazásának.
+
+A `gitops/argocd/` könyvtár Argo CD-alkalmazásai a development és production overlayeket követik; ehhez telepített, a repositoryhoz hozzáférő Argo CD szükséges. A CI `main` ágra történő push esetén SHA-címkézett képeket publikál, és frissíti a development kívánt állapotát Gitben; ezt a development alkalmazás automatikusan egyezteti a klaszter állapotával. A staging/production promócióhoz felülvizsgált Git-módosítás szükséges, megváltoztathatatlan SHA-címkével. A GitHub Actions [12-es futása](https://github.com/annasz03/felho-devops/actions/runs/48973217299) sikeres volt; a helyi `kind-serviceops-lab` klaszterben a development Argo CD-alkalmazás `Synced/Healthy` állapotát is ellenőriztük.
 
 Az alkalmazás szinkronizálása előtt biztonságos, külső módon — például titokkezelővel — hozd létre a cél-névtérben a `serviceops-secrets` Secretet. A Kind-segédszkript development esetén ezt elvégzi. Az Argo CD-alkalmazások regisztrálásához futtasd:
 

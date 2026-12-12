@@ -11,3 +11,7 @@ A Micrometer automatikusan rögzíti a HTTP-kérések számát, státuszát és 
 - Incidensészlelés: a hiányzó heartbeat észlelése legfeljebb két beállított megfigyelési időközön belül.
 
 A Prometheus-riasztási szabályok az API rendelkezésre állását, a p95-késleltetést és bármely szolgáltatás kiesését figyelik. A Prometheus kiértékeli a szabályokat, és megjeleníti a riasztások állapotát; Alertmanager-fogadó vagy kézbesítési útvonal nincs beállítva. Az értékek tényleges Prometheus-idősorokból származnak, nem előre beültetett alkalmazás-számlálókból. Új vagy helyi telepítésnél forgalomra és elegendő scrape-időre van szükség, mielőtt a ráták statisztikailag értelmezhetők; előzetes alapértékeket nem feltételezünk.
+
+## Élő Kind-ellenőrzés
+
+2026-12-12-én a helyi Kind-klaszter metrics-server szolgáltatása CPU-metrikát adott a backend HPA-nak (`5%/70%` célérték), a Prometheus target és a Grafana health végpont korábbi ellenőrzései mellett. A Kind kubelet-tanúsítványának hiányzó IP SAN-ja miatt a klaszter metrics-server Deploymentjéhez helyben, kézzel hozzá kellett adni a `--kubelet-insecure-tls` argumentumot. Ez kizárólag izolált fejlesztői laborban elfogadható ellenőrzési kerülőút; éles környezetben megfelelő kubelet-tanúsítványt kell használni. A kézi módosítás nincs deklarálva a repositoryban, ezért tiszta klaszterre történő reprodukálása külön konfigurációs feladat.

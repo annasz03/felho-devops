@@ -1,0 +1,21 @@
+ingressClass:
+  enabled: true
+  isDefaultClass: false
+  name: nginx
+
+providers:
+  kubernetesCRD:
+    enabled: false
+  kubernetesGateway:
+    enabled: false
+  kubernetesIngress:
+    enabled: true
+    ingressClass: nginx
+    ingressEndpoint:
+      ip: 127.0.0.1
+    publishedService:
+      enabled: false
+
+service:
+  spec:
+    type: ClusterIP

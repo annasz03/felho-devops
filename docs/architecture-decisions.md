@@ -35,3 +35,8 @@
 - Döntés: az állapotellenőrzés idejére tranzakción belül zároljuk a megfigyelt szolgáltatás adatsorát.
 - Indoklás: a Kubernetes több backend-replikát futtathat; az adatbázis-adatsor zárolása megakadályozza, hogy egymással versengő ütemezők ugyanahhoz a szolgáltatáshoz több aktív incidenst nyissanak.
 - Kompromisszum: az ellenőrzések várhatnak egymásra, és a heartbeat-kérések rövid ideig várakozhatnak az adott szolgáltatás adatsorára. A jelenlegi terhelés és az ellenőrzések rövidsége mellett ez az egyszerű koordináció megfelelő.
+
+## ADR-009: Helyi Kind Ingress
+- Döntés: az opcionális helyi Ingress-ellenőrzéshez verziórögzített Traefik Helm-kiadást használunk, külön az alkalmazás Argo CD-alkalmazásától.
+- Indoklás: az alkalmazás Kustomize-manifestje `nginx` IngressClass-nevet használ; a helyi Traefik ehhez az osztályhoz rendelhető, így nem szükséges elavult ingress-nginx controllert telepíteni.
+- Korlátozás: a development értékfájl csak Kind port-forwardos próbához való, és `127.0.0.1` címet hirdet. Nem éles konfiguráció, és a Helm-kiadást külön kell telepíteni.
