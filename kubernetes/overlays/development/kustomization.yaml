@@ -4,10 +4,10 @@ namespace: serviceops-development
 images:
   - name: ghcr.io/replace-me/serviceops-backend
     newName: ghcr.io/annasz03/felho-devops/serviceops-backend
-    newTag: 0a4aec9219aca8ca2511b4b8d31c45a5a68022ec
+    newTag: ec45f481bcf18a0d9d910bcc71bcfcd1b03ce865
   - name: ghcr.io/replace-me/serviceops-frontend
     newName: ghcr.io/annasz03/felho-devops/serviceops-frontend
-    newTag: 0a4aec9219aca8ca2511b4b8d31c45a5a68022ec
+    newTag: ec45f481bcf18a0d9d910bcc71bcfcd1b03ce865
 patches:
   - target:
       kind: Deployment
